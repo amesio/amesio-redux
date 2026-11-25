@@ -1,0 +1,28 @@
+{
+  "name": "@amesio/redux",
+  "private": false,
+  "version": "__VERSION__",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "lib/v1/index.ts",
+    "lib/v1/endpoints/events.ts",
+    "lib/v1/endpoints/users.ts"
+  ],
+  "exports": {
+    "./v1": {
+      "types": "./lib/v1/index.d.ts",
+      "require": "./lib/v1/index.cjs.js",
+      "import": "./lib/v1/index.esm.js",
+      "default": "./lib/v1/index.esm.js"
+    }
+  },
+  "peerDependencies": {
+  "@reduxjs/toolkit": ">=2.11.2",
+  "react": ">=19.2.6",
+  "react-redux": ">=9.2.0"
+},
+  "dependencies": {
+    "@amesio/typescript": "__VERSION__"
+  }
+}
