@@ -10,6 +10,7 @@
  */
 
 /** Output type definition for the OK response status. */
+
 export interface ClientV1UsersWhoamiOutput {
   /**
    * The saved avatar-builder configuration, persisted as a JSON string and returned parsed.
@@ -74,6 +75,17 @@ export interface ClientV1UsersWhoamiOutput {
    */
   preferences?: UserPreferences;
   /**
+   * The user's @handle (their username in Amesio), as it appears in their profile URL
+   * `amesio.com/@<slug>`, without the @. `null` until the user chooses one. Absent when the
+   * caller is an API key or an app installation, which have no profile.
+   */
+  slug?: null | string;
+  /**
+   * The user's local timezone as an IANA timezone identifier. Absent when the user has not
+   * set one, and for an API key or an app installation.
+   */
+  timezone?: string;
+  /**
    * Unix timestamp in milliseconds representing when this resource was last updated.
    */
   updatedAt?: number;
@@ -130,7 +142,7 @@ export interface PhotoReview {
  * refused by moderation and deleted; the previous avatar stays. `needs_review`: held for a
  * human review; the previous avatar stays meanwhile.
  */
-type ReviewStatus = "pending" | "approved" | "rejected" | "needs_review";
+export type ReviewStatus = "pending" | "approved" | "rejected" | "needs_review";
 
 /**
  * A string discriminator that identifies the shape of this response object. Use this field
@@ -203,12 +215,12 @@ export interface UserPreferences {
  * "badge" shows a small marker, and "block" renders the overlap as a distinct blocked
  * region.
  */
-type ConflictDisplay = "off" | "badge" | "block";
+export type ConflictDisplay = "off" | "badge" | "block";
 
 /**
  * Layout density preference controlling spacing and element sizing across the UI.
  */
-type UIDensity = "compact" | "comfortable" | "spacious";
+export type UIDensity = "compact" | "comfortable" | "spacious";
 
 /**
  * Calendar and agenda display preferences: showWeekNumbers, startHour, endHour,
@@ -252,22 +264,22 @@ export interface SchedulePreferences {
  * How an event block is drawn in the hours view: `filled` in its colour, or `raised` with a
  * colour bar. Absent means `filled`.
  */
-type EventStyle = "filled" | "raised";
+export type EventStyle = "filled" | "raised";
 
 /**
  * User theme preference (light, dark, or system).
  */
-type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark" | "system";
 
 /**
  * Preferred clock format for rendering times: "12h" for a 12-hour clock with AM/PM, or
  * "24h" for a 24-hour clock. Absent when the user has not chosen one (Automatic): the app
  * then follows the device region's clock.
  */
-type TimeFormat = "12h" | "24h";
+export type TimeFormat = "12h" | "24h";
 
 /**
  * First day of the week shown in the calendar grid.
  */
-type WeekStart = "sunday" | "monday" | "saturday";
+export type WeekStart = "sunday" | "monday" | "saturday";
 

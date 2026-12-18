@@ -1,28 +1,54 @@
 {
   "name": "@amesio/redux",
   "private": false,
-  "version": "__VERSION__",
+  "version": "1.0.1",
+  "description": "Official Amesio RTK Query hooks for Redux",
+  "author": "Amesio <support@amesio.com>",
   "license": "Apache-2.0",
+  "homepage": "https://amesio.com/business/docs/sdks/redux",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amesio/amesio-redux.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amesio/amesio-redux/issues"
+  },
   "type": "module",
   "sideEffects": [
     "lib/v1/index.ts",
+    "lib/v1/endpoints/apps.ts",
     "lib/v1/endpoints/events.ts",
-    "lib/v1/endpoints/users.ts"
+    "lib/v1/endpoints/finance.ts",
+    "lib/v1/endpoints/staff.ts",
+    "lib/v1/endpoints/users.ts",
+    "lib/v1/endpoints/webhooks.ts",
+    "lib/v1/endpoints/workspaces.ts",
+    "lib/*/index.mjs",
+    "lib/*/index.cjs"
   ],
+  "main": "./lib/v1/index.cjs",
+  "module": "./lib/v1/index.mjs",
+  "types": "./lib/v1/index.d.ts",
   "exports": {
+    ".": {
+      "types": "./lib/v1/index.d.ts",
+      "import": "./lib/v1/index.mjs",
+      "require": "./lib/v1/index.cjs",
+      "default": "./lib/v1/index.mjs"
+    },
     "./v1": {
       "types": "./lib/v1/index.d.ts",
-      "require": "./lib/v1/index.cjs.js",
-      "import": "./lib/v1/index.esm.js",
-      "default": "./lib/v1/index.esm.js"
+      "import": "./lib/v1/index.mjs",
+      "require": "./lib/v1/index.cjs",
+      "default": "./lib/v1/index.mjs"
     }
   },
   "peerDependencies": {
-  "@reduxjs/toolkit": ">=2.11.2",
-  "react": ">=19.2.6",
-  "react-redux": ">=9.2.0"
-},
+    "@reduxjs/toolkit": ">=2.11.2",
+    "react": ">=19.2.6",
+    "react-redux": ">=9.2.0"
+  },
   "dependencies": {
-    "@amesio/typescript": "__VERSION__"
+    "@amesio/typescript": "1.0.1"
   }
 }

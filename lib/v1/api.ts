@@ -19,8 +19,13 @@ import { createBaseQuery } from './base-query';
  * Cache tag types derived from API resource groups.
  */
 export const TAG_TYPES = [
+  'Apps',
   'Events',
+  'Finance',
+  'Staff',
   'Users',
+  'Webhooks',
+  'Workspaces',
 ] as const;
 
 /**
@@ -35,7 +40,7 @@ export type TagType = typeof TAG_TYPES[number];
  * Endpoints are injected per-resource via `api.injectEndpoints()` for tree-shaking.
  * Uses the Amesio TypeScript SDK (`@amesio/typescript`) as the HTTP transport.
  *
- * @see https://amesio.com/documentation/api
+ * @see https://amesio.com/business/docs/api
  */
 export const api = createApi({
   reducerPath: 'amesioPublicApi',

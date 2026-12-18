@@ -36,7 +36,7 @@ export const eventsApi = api.injectEndpoints({
      *
      * Create a new calendar event
      */
-    clientV1EventsCreateEvent: build.mutation<ClientV1EventsCreateEventOutput, Omit<ClientV1EventsCreateEventInput, 'headers'> & { headers?: ClientV1EventsCreateEventInput['headers'] }>({
+    clientV1EventsCreateEvent: build.mutation<ClientV1EventsCreateEventOutput, ClientV1EventsCreateEventInput & { headers?: Record<string, string> }>({
       query: (arg) => new ClientV1EventsCreateEventCommand(arg as ClientV1EventsCreateEventInput),
       invalidatesTags: [{ type: 'Events', id: 'LIST' }],
       extraOptions: {
@@ -49,7 +49,7 @@ export const eventsApi = api.injectEndpoints({
      *
      * Invite a user to an event
      */
-    clientV1EventsCreateEventInvite: build.mutation<ClientV1EventsCreateEventInviteOutput, Omit<ClientV1EventsCreateEventInviteInput, 'headers'> & { headers?: ClientV1EventsCreateEventInviteInput['headers'] }>({
+    clientV1EventsCreateEventInvite: build.mutation<ClientV1EventsCreateEventInviteOutput, ClientV1EventsCreateEventInviteInput & { headers?: Record<string, string> }>({
       query: (arg) => new ClientV1EventsCreateEventInviteCommand(arg as ClientV1EventsCreateEventInviteInput),
       invalidatesTags: [{ type: 'Events', id: 'LIST' }],
       extraOptions: {

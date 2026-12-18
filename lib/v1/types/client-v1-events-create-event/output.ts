@@ -10,6 +10,7 @@
  */
 
 /** Output type definition for the OK response status. */
+
 export interface ClientV1EventsCreateEventOutput {
   /**
    * Cover image URL.
@@ -112,7 +113,7 @@ export interface ClientV1EventsCreateEventOutput {
 /**
  * Event mode (standard or travel).
  */
-type EventMode = "standard" | "travel";
+export type EventMode = "standard" | "travel";
 
 /**
  * Entity kind identifier.
@@ -121,10 +122,10 @@ type EventMode = "standard" | "travel";
 /**
  * Event status.
  */
-type Status = "draft" | "published" | "cancelled";
+export type Status = "draft" | "published" | "cancelled";
 
 /**
  * Event visibility.
  */
-type Visibility = "public" | "private" | "invite_only";
+export type Visibility = "public" | "private" | "invite_only";
 

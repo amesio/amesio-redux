@@ -10,6 +10,7 @@
  */
 
 /** Output type definition for the OK response status. */
+
 export interface ClientV1EventsCreateEventInviteOutput {
   /**
    * Creation timestamp in milliseconds.
@@ -44,10 +45,10 @@ export interface ClientV1EventsCreateEventInviteOutput {
 /**
  * Assigned role.
  */
-type Role = "participant" | "co-host";
+export type Role = "participant" | "co-host";
 
 /**
  * Invitation status.
  */
-type Status = "pending" | "accepted" | "declined" | "expired";
+export type Status = "pending" | "accepted" | "declined" | "expired";
 

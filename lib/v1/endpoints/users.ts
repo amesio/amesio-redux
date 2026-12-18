@@ -34,7 +34,7 @@ export const usersApi = api.injectEndpoints({
      *
      * Get the authenticated user identity
      */
-    clientV1UsersWhoami: build.query<ClientV1UsersWhoamiOutput, Omit<ClientV1UsersWhoamiInput, 'headers'> & { headers?: ClientV1UsersWhoamiInput['headers'] }>({
+    clientV1UsersWhoami: build.query<ClientV1UsersWhoamiOutput, ClientV1UsersWhoamiInput & { headers?: Record<string, string> }>({
       query: (arg) => new ClientV1UsersWhoamiCommand(arg as ClientV1UsersWhoamiInput),
       providesTags: ['Users'],
       extraOptions: {

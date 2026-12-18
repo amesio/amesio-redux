@@ -8,11 +8,14 @@
 
 import {
   Client,
+  MAX_USER_AGENT_PRODUCTS,
   Command,
   type ClientOptions,
   type CommandRequest,
   type HttpMethod,
   type HttpPath,
+  type UploadProgress,
+  userAgentProductsOf,
 } from '@amesio/typescript/v1';
 import { type BaseQueryApi, type BaseQueryFn } from '@reduxjs/toolkit/query/react';
 
@@ -39,12 +42,38 @@ export type BaseQueryError = {
 };
 
 /**
+ * PreparedRequest
+ *
+ * The method and the absolute URL (host and compiled path, no query) a
+ * command is about to be sent to. A sender-constrained credential signs both
+ * (a DPoP proof's `htm` and `htu`), so the header hook is told them.
+ */
+export type PreparedRequest = {
+  method: string;
+  url: string;
+};
+
+/**
+ * RefusedRequest
+ *
+ * The refused answer `onUnauthorized` is shown: the status, as the SDK
+ * reports it, the answer's headers and its body.
+ */
+export type RefusedRequest = {
+  statusCode: string;
+  headers: Record<string, unknown>;
+  body: unknown;
+};
+
+/**
  * PrepareHeaders
  *
  * Callback invoked before every request to inject dynamic headers
- * (e.g. auth tokens). Return the headers to merge into the command.
+ * (e.g. auth tokens). Return the headers to merge into the command. It is
+ * given the request's method and URL; a host that does not need them
+ * declares no parameter.
  */
-export type PrepareHeaders = () => Promise<Record<string, string>> | Record<string, string>;
+export type PrepareHeaders = (request: PreparedRequest) => Promise<Record<string, string>> | Record<string, string>;
 
 /**
  * Statuses meaning "your identity was refused", as opposed to "you may not do
@@ -63,13 +92,17 @@ const RECOVERABLE_AUTH_STATUS = new Set([
  * repair the session. Return `true` to retry the request with freshly prepared
  * headers, `false` to surface the refusal as-is.
  *
+ * It is shown the refusal and the request, so a host can tell an API
+ * Gateway authorizer's bare denial from a route's own refusal; a host that
+ * does not need them declares no parameter.
+ *
  * Without this hook an expired or revoked session is unrecoverable in-process:
  * every request goes out unauthenticated, every screen shows its generic empty
  * state, and nothing re-reads the session or routes the user back to sign-in —
  * the app looks broken until it is force-quit. Deliberately auth-agnostic, so
  * the SDK carries no knowledge of the identity provider.
  */
-export type OnUnauthorized = () => Promise<boolean> | boolean;
+export type OnUnauthorized = (refusal: RefusedRequest, request: PreparedRequest) => Promise<boolean> | boolean;
 
 /**
  * RouteTransport
@@ -230,8 +263,12 @@ export type ReplayableCommand = {
  * injecting dynamic headers (e.g. authentication tokens) per-request, an
  * optional `onUnauthorized` session-recovery hook, and an optional transport
  * `interceptor`.
+ *
+ * The client's `apiKey` is left out: this package runs in browsers and apps,
+ * where a workspace API key would be readable by anyone. Authenticate with an
+ * OAuth `accessToken`, or a `prepareHeaders` that returns a fresh one.
  */
-export type BaseQueryConfig = ClientOptions & {
+export type BaseQueryConfig = Omit<ClientOptions, 'apiKey'> & {
   prepareHeaders?: PrepareHeaders;
   onUnauthorized?: OnUnauthorized;
   interceptor?: TransportInterceptor;
@@ -244,11 +281,65 @@ export type BaseQueryConfig = ClientOptions & {
 };
 
 /**
+ * ObservedRequest
+ *
+ * A request as an upload observer's matcher sees it, once its headers are
+ * prepared: the method, the absolute URL (no query) and the headers it will
+ * carry. The body is not shown.
+ */
+export type ObservedRequest = PreparedRequest & {
+  headers: Record<string, string>;
+};
+
+/**
+ * UploadMatcher
+ *
+ * Picks the requests an upload observer hears.
+ */
+export type UploadMatcher = (request: ObservedRequest) => boolean;
+
+/**
+ * UploadListener
+ *
+ * Receives `{ sent, total }` (throttled by axios) and a last call when the
+ * body has gone out.
+ */
+export type UploadListener = (progress: UploadProgress) => void;
+
+export { type UploadProgress };
+
+/**
  * BaseQueryOptions
  *
  * Accepts either a configuration object or a pre-built Client instance.
  */
 export type BaseQueryOptions = BaseQueryConfig | Client;
+
+/**
+ * clientOf
+ *
+ * The SDK client for a configuration, refusing an API key a JavaScript caller
+ * passed past the types. This package names itself in the user agent after the
+ * caller's own products, which are more specific, and before the SDK's. With `telemetryDisabled`, or `AMESIO_TELEMETRY_DISABLED`
+ * set, the client sends no `X-User-Agent` and drops this product with the rest.
+ */
+const clientOf = (options: BaseQueryConfig = {}): Client => {
+  if ('apiKey' in options && (options as { apiKey?: unknown }).apiKey !== undefined) {
+    throw new Error('@amesio/redux does not take an API key: it runs where anyone can read one. Use `accessToken` or `prepareHeaders`.');
+  }
+
+  // Seven of the caller's at most, so the client's cap of eight never drops this
+  // package's own product.
+  const callerProducts = userAgentProductsOf(options.userAgentProducts, MAX_USER_AGENT_PRODUCTS - 1);
+
+  return new Client({
+    ...options,
+    userAgentProducts: [
+      ...callerProducts,
+      'amesio-redux/1.0.1',
+    ],
+  });
+};
 
 type Transport = {
   client: Client;
@@ -270,6 +361,7 @@ let sharedResolveTransport: ResolveTransport | undefined;
 let interceptorGeneration = 0;
 let leaveInterceptorPeek: (() => void) | undefined;
 const peekListeners = new Set<() => void>();
+const uploadObservers = new Set<{ match: UploadMatcher; listener: UploadListener }>();
 
 /*
  * Module
@@ -299,10 +391,9 @@ const adoptInterceptor = (interceptor: TransportInterceptor | undefined): void =
  *
  * @example
  * ```ts
- * import { configure } from '@amesio/redux';
+ * import { configure } from '@amesio/redux/v1';
  *
  * configure({
- *   endpoint: 'https://api.example.com',
  *   prepareHeaders: async () => ({
  *     authorization: `Bearer ${await getToken()}`,
  *   }),
@@ -320,7 +411,7 @@ export const configure = (options: BaseQueryConfig): void => {
     ...clientOptions
   } = options;
 
-  sharedClient = new Client(clientOptions);
+  sharedClient = clientOf(clientOptions);
   sharedPrepareHeaders = prepareHeaders;
   sharedOnUnauthorized = onUnauthorized;
   adoptInterceptor(interceptor);
@@ -378,6 +469,142 @@ export const subscribePeek = (listener: () => void): (() => void) => {
 };
 
 /**
+ * observeUploadProgress
+ *
+ * Hear the upload progress of the generated requests a matcher picks, without
+ * holding the request: the way to put a bar on a mutation, whose request the
+ * caller never sees. While subscribed, a request `match` accepts asks the SDK
+ * for its upload progress, which axios reads off the request it sends anyway
+ * (`xhr.upload` in a browser); nothing else about the request changes. An
+ * unmatched request is sent exactly as without an observer.
+ *
+ * The matcher runs before each attempt, so a session-recovery retry is matched
+ * again with its fresh headers. On a native shell whose XMLHttpRequest moves a
+ * watched request to another transport, the matcher is where that platform's
+ * rule on credential-bearing requests belongs.
+ *
+ * @param match - Picks the requests to observe; a throw counts as no
+ * @param listener - Receives `{ sent, total }`
+ * @returns Unsubscribe; a request already in flight stops reporting to this listener
+ */
+export const observeUploadProgress = (match: UploadMatcher, listener: UploadListener): (() => void) => {
+  const entry = {
+    match,
+    listener,
+  };
+
+  uploadObservers.add(entry);
+
+  return () => {
+    uploadObservers.delete(entry);
+  };
+};
+
+/**
+ * observedRequestOf
+ *
+ * The request as a matcher sees it: string headers only.
+ */
+const observedRequestOf = (client: Client, command: BaseQueryArgs): ObservedRequest => {
+  const headers: Record<string, string> = {};
+
+  for (const [
+    name,
+    value,
+  ] of Object.entries((command.input?.headers ?? {}) as Record<string, unknown>)) {
+    if (typeof value === 'string') {
+      headers[name] = value;
+    }
+  }
+
+  return {
+    ...requestOf(client, command),
+    headers,
+  };
+};
+
+/**
+ * watchUpload
+ *
+ * Gives the command an upload listener when an observer matches it, and takes
+ * any earlier one away when none does (a retry is matched afresh). Each
+ * observer is checked again at report time, so an unsubscribed one hears
+ * nothing more.
+ */
+const watchUpload = (client: Client, command: BaseQueryArgs): void => {
+  if (uploadObservers.size === 0) {
+    command.onUploadProgress = undefined;
+
+    return;
+  }
+
+  const request = observedRequestOf(client, command);
+  const watching = [...uploadObservers].filter((entry) => {
+    try {
+      return entry.match(request) === true;
+    } catch {
+      return false;
+    }
+  });
+
+  if (watching.length === 0) {
+    command.onUploadProgress = undefined;
+
+    return;
+  }
+
+  command.onUploadProgress = (progress) => {
+    watching.forEach((entry) => {
+      if (!uploadObservers.has(entry)) {
+        return;
+      }
+
+      try {
+        entry.listener(progress);
+      } catch {
+        // A listener's failure is the page's; the request goes on.
+      }
+    });
+  };
+};
+
+/**
+ * refusalOf
+ *
+ * The refused answer of an attempt, for `onUnauthorized`.
+ */
+const refusalOf = (outcome: unknown): RefusedRequest => {
+  const refused = outcome as Record<string, unknown>;
+
+  return {
+    statusCode: String(refused.statusCode),
+    headers: (refused.headers ?? {}) as Record<string, unknown>,
+    body: refused.body,
+  };
+};
+
+/**
+ * requestOf
+ *
+ * The method and URL a command will be sent to, as axios builds them: the
+ * routed or client host, then the path with each parameter percent-encoded as
+ * one segment (the SDK's `compilePath`). The query is left out, as a DPoP
+ * `htu` leaves it out.
+ */
+const requestOf = (client: Client, command: BaseQueryArgs): PreparedRequest => {
+  const params = (command.input as { params?: Record<string, unknown> } | undefined)?.params;
+  const path = params
+    ? command.path.replace(/\{([a-zA-Z0-9]+)\}/g, (_match: string, key: string) => encodeURIComponent(String(params[key])))
+    : command.path;
+  const base = command.endpoint ?? String(client.broker.defaults.baseURL ?? '');
+
+  return {
+    method: String(command.method).toUpperCase(),
+    url: `${base.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`,
+  };
+};
+
+/**
  * sendThroughNetwork
  *
  * The network path shared by the base query and `replayCommand`: prepare
@@ -403,7 +630,7 @@ const sendThroughNetwork = async (transport: Transport, command: BaseQueryArgs):
       return;
     }
 
-    const headers = await transport.prepareHeaders();
+    const headers = await transport.prepareHeaders(requestOf(transport.client, command));
 
     // `command.input` is undefined for no-argument endpoints (e.g. a readMe
     // query called with no arg); the spreads must tolerate that, or the merge
@@ -423,6 +650,7 @@ const sendThroughNetwork = async (transport: Transport, command: BaseQueryArgs):
   // the throw propagate into RTK Query.
   const attempt = async (): Promise<{ success: boolean } | { transportError: string }> => {
     await applyHeaders();
+    watchUpload(transport.client, command);
 
     try {
       return await transport.client.send(command);
@@ -452,7 +680,7 @@ const sendThroughNetwork = async (transport: Transport, command: BaseQueryArgs):
     && !('transportError' in outcome)
     && !outcome.success
     && RECOVERABLE_AUTH_STATUS.has(String((outcome as unknown as Record<string, unknown>).statusCode))
-    && await transport.onUnauthorized()
+    && await transport.onUnauthorized(refusalOf(outcome), requestOf(transport.client, command))
   ) {
     outcome = await attempt();
   }
@@ -488,7 +716,7 @@ const sendThroughNetwork = async (transport: Transport, command: BaseQueryArgs):
 };
 
 const sharedTransport = (): Transport => ({
-  client: sharedClient ?? new Client(),
+  client: sharedClient ?? clientOf(),
   prepareHeaders: sharedPrepareHeaders,
   onUnauthorized: sharedOnUnauthorized,
   resolveTransport: sharedResolveTransport,
@@ -544,7 +772,7 @@ export const createBaseQuery = (
   const isolatedInterceptor = isolated && !isClient ? options.interceptor : undefined;
   const isolatedResolveTransport = isolated && !isClient ? options.resolveTransport : undefined;
   const isolatedClient = isolated
-    ? (isClient ? options : new Client(options))
+    ? (isClient ? options : clientOf(options))
     : null;
 
   return async (command, api, extraOptions) => {
