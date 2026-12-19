@@ -62,10 +62,21 @@ today. Import `@amesio/redux/v1` to stay on that version when a later one ships.
 
 ### Authentication
 
-This package runs in browsers and apps, where anyone can read what it holds,
-so it takes no API key: `configure` refuses one. Authenticate with an OAuth
-access token, sent as `Authorization: Bearer <token>`, either fixed or fresh
-for each request:
+Authenticate with an OAuth access token, sent as `Authorization: Bearer
+<token>`. The simplest form sends one token with every request, for a quick
+start, a script or a test:
+
+```typescript
+import { configure } from '@amesio/redux';
+
+configure({
+  accessToken: '<access-token>',
+});
+```
+
+In an app, access tokens expire. Pass `prepareHeaders` instead, which asks for
+the current token before each request, and `onUnauthorized`, which refreshes
+the session once when the API refuses a token and retries the call:
 
 ```typescript
 import { configure } from '@amesio/redux';
@@ -79,8 +90,12 @@ configure({
 });
 ```
 
-`configure({ accessToken })` sends one token for every request. Requests go to
-`https://api.amesio.com`; pass `endpoint` to send them elsewhere.
+This package runs in browsers and apps, where anyone can read what it holds,
+so it takes no API key: `configure` refuses one. A workspace API key belongs on
+a server, with `@amesio/typescript`.
+
+Requests go to `https://api.amesio.com`; pass `endpoint` to send them
+elsewhere.
 
 ### Using Hooks
 
