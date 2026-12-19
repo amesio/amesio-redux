@@ -7,5 +7,5 @@
  */
 
 /** Re-exports input and output types for this endpoint. */
-export { type ClientV1FinanceReadInvoiceSummariesInput } from './input';
-export { type ClientV1FinanceReadInvoiceSummariesOutput } from './output';
+export { type ClientV1FinanceReadInvoiceSummariesInput } from './input.ts';
+export { type ClientV1FinanceReadInvoiceSummariesOutput } from './output.ts';

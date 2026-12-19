@@ -7,5 +7,5 @@
  */
 
 /** Re-exports input and output types for this endpoint. */
-export { type ClientV1WorkspacesListSlotsInput } from './input';
-export { type ClientV1WorkspacesListSlotsOutput } from './output';
+export { type ClientV1WorkspacesListSlotsInput } from './input.ts';
+export { type ClientV1WorkspacesListSlotsOutput } from './output.ts';

@@ -7,5 +7,5 @@
  */
 
 /** Re-exports input and output types for this endpoint. */
-export { type ClientV1UsersWhoamiInput } from './input';
-export { type ClientV1UsersWhoamiOutput } from './output';
+export { type ClientV1UsersWhoamiInput } from './input.ts';
+export { type ClientV1UsersWhoamiOutput } from './output.ts';

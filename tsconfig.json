@@ -1,10 +1,11 @@
 {
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "allowSyntheticDefaultImports": true,
     "allowUnreachableCode": false,
-    "baseUrl": ".",
-    "declaration": false,
+    "declaration": true,
     "declarationMap": false,
+    "emitDeclarationOnly": true,
     "emitDecoratorMetadata": true,
     "esModuleInterop": true,
     "experimentalDecorators": true,
@@ -29,9 +30,7 @@
     "strict": true,
     "target": "ES2024",
     "outDir": "./dist",
-    "types": [
-      "node"
-    ],
+    "types": [],
     "jsx": "react-jsx"
   },
   "exclude": [

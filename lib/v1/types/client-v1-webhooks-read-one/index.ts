@@ -7,5 +7,5 @@
  */
 
 /** Re-exports input and output types for this endpoint. */
-export { type ClientV1WebhooksReadOneInput } from './input';
-export { type ClientV1WebhooksReadOneOutput } from './output';
+export { type ClientV1WebhooksReadOneInput } from './input.ts';
+export { type ClientV1WebhooksReadOneOutput } from './output.ts';

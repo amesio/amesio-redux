@@ -7,5 +7,5 @@
  */
 
 /** Re-exports input and output types for this endpoint. */
-export { type ClientV1WebhooksRotateSecretInput } from './input';
-export { type ClientV1WebhooksRotateSecretOutput } from './output';
+export { type ClientV1WebhooksRotateSecretInput } from './input.ts';
+export { type ClientV1WebhooksRotateSecretOutput } from './output.ts';

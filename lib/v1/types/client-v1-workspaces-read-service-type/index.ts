@@ -7,5 +7,5 @@
  */
 
 /** Re-exports input and output types for this endpoint. */
-export { type ClientV1WorkspacesReadServiceTypeInput } from './input';
-export { type ClientV1WorkspacesReadServiceTypeOutput } from './output';
+export { type ClientV1WorkspacesReadServiceTypeInput } from './input.ts';
+export { type ClientV1WorkspacesReadServiceTypeOutput } from './output.ts';

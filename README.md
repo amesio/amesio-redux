@@ -7,16 +7,39 @@ on top of the Amesio TypeScript SDK.
 
 📖 **[Documentation](https://amesio.com/business/docs/sdks/redux)**
 
-## Installation
+## Install
 
-```bash
-pnpm add @amesio/redux
-```
+- **npm**: [@amesio/redux](https://www.npmjs.com/package/@amesio/redux)
+
+  ```bash
+  npm install @amesio/redux
+  ```
+
+- **JSR**: [@amesio/redux](https://jsr.io/@amesio/redux)
+
+  ```bash
+  npx jsr add @amesio/redux
+  deno add jsr:@amesio/redux
+  ```
 
 ## Peer Dependencies
 
-`@reduxjs/toolkit`, `react` and `react-redux`, at the versions `package.json`
-names under `peerDependencies`.
+- `@reduxjs/toolkit`: `^2.11.2`, from npm or JSR.
+- `react`: `^19.2.6`, from npm or JSR.
+- `react-redux`: `^9.2.0`, from npm or JSR.
+
+Your application brings its own, and the endpoints and hooks use that copy.
+Each range stays within the major the package is tested with.
+
+## Supported runtimes
+
+- Node.js `>=22.0.0` (the package's `engines`), from npm or JSR.
+- Deno 2.x, tested on Deno 2.9.8, from JSR.
+- Bun `>=1.3.0`, tested on Bun 1.3.4, from npm.
+- Cloudflare Workers, tested on workerd 1.20261216.1, from npm, bundled by Wrangler with no `nodejs_compat` flag.
+- Browsers, inside your React application, through its bundler.
+
+In a browser it runs inside your React application, through its bundler.
 
 ## Usage
 
@@ -99,6 +122,167 @@ export const Bookings = ({ workspaceId }: { workspaceId: string }) => {
 List operations answer `{ items, nextCursor }`: pass `nextCursor` back as
 `query.cursor` for the next page.
 
+### Without React
+
+Every operation is also an RTK Query endpoint of its resource's handle
+(`workspacesApi`, `usersApi`, …), which a store dispatches directly. These
+examples list a workspace's bookings.
+
+#### Node.js
+
+```typescript node
+import { configureStore } from '@reduxjs/toolkit';
+
+import { configure, middleware, reducer, reducerPath, workspacesApi } from '@amesio/redux';
+
+configure({
+  accessToken: process.env.AMESIO_ACCESS_TOKEN,
+});
+
+const store = configureStore({
+  reducer: {
+    [reducerPath]: reducer,
+  },
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(middleware),
+});
+
+const result = await store.dispatch(workspacesApi.endpoints.clientV1WorkspacesReadWorkspaceBookings.initiate({
+  params: {
+    workspaceId: '<workspace-id>',
+  },
+  query: {
+    limit: 25,
+  },
+}));
+
+if (result.data) {
+  for (const booking of result.data.items) {
+    console.log(booking.id, booking.startAt);
+  }
+} else {
+  // { statusCode, body, headers }
+  console.error(result.error);
+}
+```
+
+Save it as `main.ts` and run `node main.ts` (Node.js 22.18 or later runs
+TypeScript directly), or compile it with your build.
+
+#### Deno
+
+```typescript deno
+import { configureStore } from '@reduxjs/toolkit';
+
+import { configure, middleware, reducer, reducerPath, workspacesApi } from '@amesio/redux';
+
+configure({
+  accessToken: Deno.env.get('AMESIO_ACCESS_TOKEN'),
+});
+
+const store = configureStore({
+  reducer: {
+    [reducerPath]: reducer,
+  },
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(middleware),
+});
+
+const result = await store.dispatch(workspacesApi.endpoints.clientV1WorkspacesReadWorkspaceBookings.initiate({
+  params: {
+    workspaceId: '<workspace-id>',
+  },
+  query: {
+    limit: 25,
+  },
+}));
+
+if (result.data) {
+  for (const booking of result.data.items) {
+    console.log(booking.id, booking.startAt);
+  }
+} else {
+  // { statusCode, body, headers }
+  console.error(result.error);
+}
+```
+
+```bash
+deno add jsr:@amesio/redux npm:@reduxjs/toolkit npm:react npm:react-redux
+deno run --allow-net=api.amesio.com --allow-env main.ts
+```
+
+`--allow-env` is not narrowed to `AMESIO_ACCESS_TOKEN`: axios, which the SDK
+sends requests with, reads the whole environment when it loads.
+
+#### Bun
+
+The Node.js example runs unchanged: Bun reads `process.env` too, and runs
+TypeScript directly.
+
+```bash
+bun add @amesio/redux @reduxjs/toolkit react react-redux
+bun main.ts
+```
+
+#### Cloudflare Workers
+
+The token is a secret of the worker, which reaches the handler in `env`. A
+worker serves many requests from one isolate, so each request makes its own
+store.
+
+```typescript workerd
+import { configureStore } from '@reduxjs/toolkit';
+
+import { configure, middleware, reducer, reducerPath, workspacesApi } from '@amesio/redux';
+
+type Env = {
+  AMESIO_ACCESS_TOKEN: string;
+};
+
+export default {
+  async fetch(_request: Request, env: Env): Promise<Response> {
+    configure({
+      accessToken: env.AMESIO_ACCESS_TOKEN,
+    });
+
+    const store = configureStore({
+      reducer: {
+        [reducerPath]: reducer,
+      },
+      middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(middleware),
+    });
+
+    const result = await store.dispatch(workspacesApi.endpoints.clientV1WorkspacesReadWorkspaceBookings.initiate({
+      params: {
+        workspaceId: '<workspace-id>',
+      },
+      query: {
+        limit: 25,
+      },
+    }));
+
+    if (!result.data) {
+      return Response.json(result.error, {
+        status: 502,
+      });
+    }
+
+    return Response.json(result.data.items.map((booking) => ({
+      id: booking.id,
+      startAt: booking.startAt,
+    })));
+  },
+};
+```
+
+```bash
+npm install @amesio/redux @reduxjs/toolkit react react-redux
+npx wrangler secret put AMESIO_ACCESS_TOKEN
+npx wrangler deploy
+```
+
+Wrangler bundles the packages from npm with no `nodejs_compat` flag: they use
+no Node.js built-in.
+
 ## Methods
 
 42 methods across 7 resources.
@@ -110,11 +294,11 @@ List operations answer `{ items, nextCursor }`: pass `nextCursor` back as
 | [`useClientV1EventsCreateEventMutation`](https://amesio.com/business/docs/api/operation/client.v1.events.createEvent) | events | Mutation | `POST` | Create a new calendar event |
 | [`useClientV1EventsCreateEventInviteMutation`](https://amesio.com/business/docs/api/operation/client.v1.events.createEventInvite) | events | Mutation | `POST` | Invite a user to an event |
 | [`useClientV1FinanceReadInvoiceSummaryQuery`](https://amesio.com/business/docs/api/operation/client.v1.finance.getWorkspaceInvoiceSummary) | finance | Query | `GET` | Get one workspace invoice without the payer |
-| [`useClientV1FinanceReadInvoiceSummariesQuery`](https://amesio.com/business/docs/api/operation/client.v1.finance.listWorkspaceInvoiceSummaries) | finance | Query | `GET` | List a workspace&#39;s invoices without the payer (paginated) |
-| [`useClientV1FinanceReadWorkspacePaymentsQuery`](https://amesio.com/business/docs/api/operation/client.v1.finance.listWorkspacePayments) | finance | Query | `GET` | List a workspace&#39;s payments (paginated) |
+| [`useClientV1FinanceReadInvoiceSummariesQuery`](https://amesio.com/business/docs/api/operation/client.v1.finance.listWorkspaceInvoiceSummaries) | finance | Query | `GET` | List a workspace's invoices without the payer (paginated) |
+| [`useClientV1FinanceReadWorkspacePaymentsQuery`](https://amesio.com/business/docs/api/operation/client.v1.finance.listWorkspacePayments) | finance | Query | `GET` | List a workspace's payments (paginated) |
 | [`useClientV1StaffReadTimeOffQuery`](https://amesio.com/business/docs/api/operation/client.v1.staff.listStaffTimeOff) | staff | Query | `GET` | List the time off the calling app wrote |
 | [`useClientV1StaffRemoveTimeOffMutation`](https://amesio.com/business/docs/api/operation/client.v1.staff.removeStaffTimeOff) | staff | Mutation | `DELETE` | Withdraw time off the app wrote |
-| [`useClientV1StaffUpsertTimeOffMutation`](https://amesio.com/business/docs/api/operation/client.v1.staff.upsertStaffTimeOff) | staff | Mutation | `PUT` | Write a staff member&#39;s time off under the app&#39;s own reference |
+| [`useClientV1StaffUpsertTimeOffMutation`](https://amesio.com/business/docs/api/operation/client.v1.staff.upsertStaffTimeOff) | staff | Mutation | `PUT` | Write a staff member's time off under the app's own reference |
 | [`useClientV1UsersWhoamiQuery`](https://amesio.com/business/docs/api/operation/client.v1.users.whoAmI) | users | Query | `GET` | Get the authenticated user identity |
 | [`useClientV1WebhooksCreateOneMutation`](https://amesio.com/business/docs/api/operation/client.v1.webhooks.createWebhookSubscription) | webhooks | Mutation | `POST` | Create a webhook subscription |
 | [`useClientV1WebhooksDeleteOneMutation`](https://amesio.com/business/docs/api/operation/client.v1.webhooks.deleteWebhookSubscription) | webhooks | Mutation | `DELETE` | Delete a webhook subscription |
@@ -134,7 +318,7 @@ List operations answer `{ items, nextCursor }`: pass `nextCursor` back as
 | [`useClientV1WorkspacesReadOneQuery`](https://amesio.com/business/docs/api/operation/client.v1.workspaces.getWorkspace) | workspaces | Query | `GET` | Read a single workspace |
 | [`useClientV1WorkspacesListServiceTypesQuery`](https://amesio.com/business/docs/api/operation/client.v1.workspaces.listServiceTypes) | workspaces | Query | `GET` | List workspace service types |
 | [`useClientV1WorkspacesReadWorkspaceBookingsQuery`](https://amesio.com/business/docs/api/operation/client.v1.workspaces.listWorkspaceBookings) | workspaces | Query | `GET` | List bookings for a workspace (paginated) |
-| [`useClientV1WorkspacesReadClientBookingsQuery`](https://amesio.com/business/docs/api/operation/client.v1.workspaces.listWorkspaceClientBookings) | workspaces | Query | `GET` | List a client&#39;s bookings |
+| [`useClientV1WorkspacesReadClientBookingsQuery`](https://amesio.com/business/docs/api/operation/client.v1.workspaces.listWorkspaceClientBookings) | workspaces | Query | `GET` | List a client's bookings |
 | [`useClientV1WorkspacesListClientsQuery`](https://amesio.com/business/docs/api/operation/client.v1.workspaces.listWorkspaceClients) | workspaces | Query | `GET` | List workspace clients |
 | [`useClientV1WorkspacesListSlotsQuery`](https://amesio.com/business/docs/api/operation/client.v1.workspaces.listWorkspaceSlots) | workspaces | Query | `GET` | List the times a service can be booked |
 | [`useClientV1WorkspacesReadWorkspaceStaffQuery`](https://amesio.com/business/docs/api/operation/client.v1.workspaces.listWorkspaceStaff) | workspaces | Query | `GET` | List the members of a workspace |
@@ -155,6 +339,17 @@ Every request this package sends carries an `X-User-Agent` header naming the pac
 Amesio uses this header only for maintaining API compatibility, debugging, and planning SDK deprecations. It keeps only aggregate counts per software name and version, never stored with your account, API key or IP address. See the [Privacy Policy](https://amesio.com/legal/privacy).
 
 To turn it off, pass `telemetryDisabled: true` to `configure()`, or set the environment variable `AMESIO_TELEMETRY_DISABLED=1`. The package then sends no `X-User-Agent`, not even its own product. A browser has no environment variables, so there only `telemetryDisabled` turns it off.
+
+For example:
+
+```typescript
+import { configure } from '@amesio/redux';
+
+configure({
+  accessToken: '<access-token>',
+  telemetryDisabled: true,
+});
+```
 
 ## License
 

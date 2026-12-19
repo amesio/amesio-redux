@@ -6,6 +6,7 @@
  * Module dependencies
  */
 
+import { type MutationDefinition, type QueryDefinition } from '@reduxjs/toolkit/query/react';
 import {
   ClientV1WebhooksCreateOneCommand,
   ClientV1WebhooksDeleteOneCommand,
@@ -17,26 +18,56 @@ import {
   ClientV1WebhooksTestOneCommand,
   ClientV1WebhooksUpdateOneCommand,
 } from '@amesio/typescript/v1';
-import { api } from '../api';
-import { withFirstFrame } from '../first-frame';
-import { type ClientV1WebhooksCreateOneInput } from '../types/client-v1-webhooks-create-one/input';
-import { type ClientV1WebhooksCreateOneOutput } from '../types/client-v1-webhooks-create-one/output';
-import { type ClientV1WebhooksDeleteOneInput } from '../types/client-v1-webhooks-delete-one/input';
-import { type ClientV1WebhooksDeleteOneOutput } from '../types/client-v1-webhooks-delete-one/output';
-import { type ClientV1WebhooksReadOneInput } from '../types/client-v1-webhooks-read-one/input';
-import { type ClientV1WebhooksReadOneOutput } from '../types/client-v1-webhooks-read-one/output';
-import { type ClientV1WebhooksReadDeliveriesInput } from '../types/client-v1-webhooks-read-deliveries/input';
-import { type ClientV1WebhooksReadDeliveriesOutput } from '../types/client-v1-webhooks-read-deliveries/output';
-import { type ClientV1WebhooksReadManyInput } from '../types/client-v1-webhooks-read-many/input';
-import { type ClientV1WebhooksReadManyOutput } from '../types/client-v1-webhooks-read-many/output';
-import { type ClientV1WebhooksReplayDeliveryInput } from '../types/client-v1-webhooks-replay-delivery/input';
-import { type ClientV1WebhooksReplayDeliveryOutput } from '../types/client-v1-webhooks-replay-delivery/output';
-import { type ClientV1WebhooksRotateSecretInput } from '../types/client-v1-webhooks-rotate-secret/input';
-import { type ClientV1WebhooksRotateSecretOutput } from '../types/client-v1-webhooks-rotate-secret/output';
-import { type ClientV1WebhooksTestOneInput } from '../types/client-v1-webhooks-test-one/input';
-import { type ClientV1WebhooksTestOneOutput } from '../types/client-v1-webhooks-test-one/output';
-import { type ClientV1WebhooksUpdateOneInput } from '../types/client-v1-webhooks-update-one/input';
-import { type ClientV1WebhooksUpdateOneOutput } from '../types/client-v1-webhooks-update-one/output';
+import {
+  type AmesioApi,
+  type AmesioBaseQuery,
+  api,
+  type ReducerPath,
+  type TagType,
+} from '../api.ts';
+import { withFirstFrame } from '../first-frame.ts';
+import { type ClientV1WebhooksCreateOneInput } from '../types/client-v1-webhooks-create-one/input.ts';
+import { type ClientV1WebhooksCreateOneOutput } from '../types/client-v1-webhooks-create-one/output.ts';
+import { type ClientV1WebhooksDeleteOneInput } from '../types/client-v1-webhooks-delete-one/input.ts';
+import { type ClientV1WebhooksDeleteOneOutput } from '../types/client-v1-webhooks-delete-one/output.ts';
+import { type ClientV1WebhooksReadOneInput } from '../types/client-v1-webhooks-read-one/input.ts';
+import { type ClientV1WebhooksReadOneOutput } from '../types/client-v1-webhooks-read-one/output.ts';
+import { type ClientV1WebhooksReadDeliveriesInput } from '../types/client-v1-webhooks-read-deliveries/input.ts';
+import { type ClientV1WebhooksReadDeliveriesOutput } from '../types/client-v1-webhooks-read-deliveries/output.ts';
+import { type ClientV1WebhooksReadManyInput } from '../types/client-v1-webhooks-read-many/input.ts';
+import { type ClientV1WebhooksReadManyOutput } from '../types/client-v1-webhooks-read-many/output.ts';
+import { type ClientV1WebhooksReplayDeliveryInput } from '../types/client-v1-webhooks-replay-delivery/input.ts';
+import { type ClientV1WebhooksReplayDeliveryOutput } from '../types/client-v1-webhooks-replay-delivery/output.ts';
+import { type ClientV1WebhooksRotateSecretInput } from '../types/client-v1-webhooks-rotate-secret/input.ts';
+import { type ClientV1WebhooksRotateSecretOutput } from '../types/client-v1-webhooks-rotate-secret/output.ts';
+import { type ClientV1WebhooksTestOneInput } from '../types/client-v1-webhooks-test-one/input.ts';
+import { type ClientV1WebhooksTestOneOutput } from '../types/client-v1-webhooks-test-one/output.ts';
+import { type ClientV1WebhooksUpdateOneInput } from '../types/client-v1-webhooks-update-one/input.ts';
+import { type ClientV1WebhooksUpdateOneOutput } from '../types/client-v1-webhooks-update-one/output.ts';
+
+/*
+ * Module types
+ */
+
+/**
+ * WebhooksDefinitions
+ *
+ * The `webhooks` resource's endpoints: each one's argument (the SDK
+ * input, plus headers) and answer. Written out rather than inferred, so the
+ * handle's type and its hooks' are part of the package's declared API (JSR
+ * publishes no inferred export type).
+ */
+export type WebhooksDefinitions = {
+  clientV1WebhooksReadOne: QueryDefinition<ClientV1WebhooksReadOneInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksReadOneOutput, ReducerPath>;
+  clientV1WebhooksReadDeliveries: QueryDefinition<ClientV1WebhooksReadDeliveriesInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksReadDeliveriesOutput, ReducerPath>;
+  clientV1WebhooksReadMany: QueryDefinition<ClientV1WebhooksReadManyInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksReadManyOutput, ReducerPath>;
+  clientV1WebhooksCreateOne: MutationDefinition<ClientV1WebhooksCreateOneInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksCreateOneOutput, ReducerPath>;
+  clientV1WebhooksDeleteOne: MutationDefinition<ClientV1WebhooksDeleteOneInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksDeleteOneOutput, ReducerPath>;
+  clientV1WebhooksReplayDelivery: MutationDefinition<ClientV1WebhooksReplayDeliveryInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksReplayDeliveryOutput, ReducerPath>;
+  clientV1WebhooksRotateSecret: MutationDefinition<ClientV1WebhooksRotateSecretInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksRotateSecretOutput, ReducerPath>;
+  clientV1WebhooksTestOne: MutationDefinition<ClientV1WebhooksTestOneInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksTestOneOutput, ReducerPath>;
+  clientV1WebhooksUpdateOne: MutationDefinition<ClientV1WebhooksUpdateOneInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WebhooksUpdateOneOutput, ReducerPath>;
+};
 
 /*
  * Module
@@ -50,7 +81,7 @@ import { type ClientV1WebhooksUpdateOneOutput } from '../types/client-v1-webhook
  * `util.updateQueryData('<endpoint>', …)` and `endpoints.<endpoint>` by name.
  * `injectEndpoints` returns the same object as `api`: this adds no runtime.
  */
-export const webhooksApi = api.injectEndpoints({
+export const webhooksApi: AmesioApi<WebhooksDefinitions> = api.injectEndpoints({
   endpoints: (build) => ({
 
     /**
@@ -231,47 +262,47 @@ export const webhooksApi = api.injectEndpoints({
  */
 
 /** RTK Query lazy hook for the clientV1WebhooksReadOne endpoint. */
-export const { useLazyClientV1WebhooksReadOneQuery } = webhooksApi;
+export const useLazyClientV1WebhooksReadOneQuery: AmesioApi<WebhooksDefinitions>['useLazyClientV1WebhooksReadOneQuery'] = webhooksApi.useLazyClientV1WebhooksReadOneQuery;
 /**
  * RTK Query hook for the clientV1WebhooksReadOne endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WebhooksReadOneQuery = withFirstFrame(webhooksApi.useClientV1WebhooksReadOneQuery, {
+export const useClientV1WebhooksReadOneQuery: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksReadOneQuery'] = withFirstFrame(webhooksApi.useClientV1WebhooksReadOneQuery, {
   endpointName: 'clientV1WebhooksReadOne',
   offline: {"resource":"webhooks","action":"read-one","kind":"read-one","tag":"Webhooks","idParam":"webhookId","listEndpoints":["clientV1WebhooksReadMany"],"readOneEndpoint":"clientV1WebhooksReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WebhooksReadDeliveries endpoint. */
-export const { useLazyClientV1WebhooksReadDeliveriesQuery } = webhooksApi;
+export const useLazyClientV1WebhooksReadDeliveriesQuery: AmesioApi<WebhooksDefinitions>['useLazyClientV1WebhooksReadDeliveriesQuery'] = webhooksApi.useLazyClientV1WebhooksReadDeliveriesQuery;
 /**
  * RTK Query hook for the clientV1WebhooksReadDeliveries endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WebhooksReadDeliveriesQuery = withFirstFrame(webhooksApi.useClientV1WebhooksReadDeliveriesQuery, {
+export const useClientV1WebhooksReadDeliveriesQuery: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksReadDeliveriesQuery'] = withFirstFrame(webhooksApi.useClientV1WebhooksReadDeliveriesQuery, {
   endpointName: 'clientV1WebhooksReadDeliveries',
   offline: {"resource":"webhooks","action":"read-deliveries","kind":"read-one","tag":"Webhooks","idParam":"webhookId","listEndpoints":["clientV1WebhooksReadMany"],"readOneEndpoint":"clientV1WebhooksReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WebhooksReadMany endpoint. */
-export const { useLazyClientV1WebhooksReadManyQuery } = webhooksApi;
+export const useLazyClientV1WebhooksReadManyQuery: AmesioApi<WebhooksDefinitions>['useLazyClientV1WebhooksReadManyQuery'] = webhooksApi.useLazyClientV1WebhooksReadManyQuery;
 /**
  * RTK Query hook for the clientV1WebhooksReadMany endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WebhooksReadManyQuery = withFirstFrame(webhooksApi.useClientV1WebhooksReadManyQuery, {
+export const useClientV1WebhooksReadManyQuery: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksReadManyQuery'] = withFirstFrame(webhooksApi.useClientV1WebhooksReadManyQuery, {
   endpointName: 'clientV1WebhooksReadMany',
   offline: {"resource":"webhooks","action":"read-many","kind":"read-many","tag":"Webhooks","idParam":"webhookId","listEndpoints":["clientV1WebhooksReadMany"],"readOneEndpoint":"clientV1WebhooksReadOne"},
 });
 /** RTK Query mutation hook for the clientV1WebhooksCreateOne endpoint. */
-export const { useClientV1WebhooksCreateOneMutation } = webhooksApi;
+export const useClientV1WebhooksCreateOneMutation: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksCreateOneMutation'] = webhooksApi.useClientV1WebhooksCreateOneMutation;
 /** RTK Query mutation hook for the clientV1WebhooksDeleteOne endpoint. */
-export const { useClientV1WebhooksDeleteOneMutation } = webhooksApi;
+export const useClientV1WebhooksDeleteOneMutation: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksDeleteOneMutation'] = webhooksApi.useClientV1WebhooksDeleteOneMutation;
 /** RTK Query mutation hook for the clientV1WebhooksReplayDelivery endpoint. */
-export const { useClientV1WebhooksReplayDeliveryMutation } = webhooksApi;
+export const useClientV1WebhooksReplayDeliveryMutation: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksReplayDeliveryMutation'] = webhooksApi.useClientV1WebhooksReplayDeliveryMutation;
 /** RTK Query mutation hook for the clientV1WebhooksRotateSecret endpoint. */
-export const { useClientV1WebhooksRotateSecretMutation } = webhooksApi;
+export const useClientV1WebhooksRotateSecretMutation: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksRotateSecretMutation'] = webhooksApi.useClientV1WebhooksRotateSecretMutation;
 /** RTK Query mutation hook for the clientV1WebhooksTestOne endpoint. */
-export const { useClientV1WebhooksTestOneMutation } = webhooksApi;
+export const useClientV1WebhooksTestOneMutation: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksTestOneMutation'] = webhooksApi.useClientV1WebhooksTestOneMutation;
 /** RTK Query mutation hook for the clientV1WebhooksUpdateOne endpoint. */
-export const { useClientV1WebhooksUpdateOneMutation } = webhooksApi;
+export const useClientV1WebhooksUpdateOneMutation: AmesioApi<WebhooksDefinitions>['useClientV1WebhooksUpdateOneMutation'] = webhooksApi.useClientV1WebhooksUpdateOneMutation;

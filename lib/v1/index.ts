@@ -11,13 +11,13 @@
 // Without these, bundlers like Turbopack may tree-shake the endpoint
 // files and `api.endpoints.*` will be undefined at runtime.
 
-import './endpoints/apps';
-import './endpoints/events';
-import './endpoints/finance';
-import './endpoints/staff';
-import './endpoints/users';
-import './endpoints/webhooks';
-import './endpoints/workspaces';
+import './endpoints/apps.ts';
+import './endpoints/events.ts';
+import './endpoints/finance.ts';
+import './endpoints/staff.ts';
+import './endpoints/users.ts';
+import './endpoints/webhooks.ts';
+import './endpoints/workspaces.ts';
 
 /*
  * Module exports
@@ -31,7 +31,7 @@ export {
   middleware,
   TAG_TYPES,
   type TagType,
-} from './api';
+} from './api.ts';
 /** SDK base query factory, configuration types, and the offline transport seam. */
 export {
   configure,
@@ -61,14 +61,14 @@ export {
   type UploadListener,
   type UploadMatcher,
   type UploadProgress,
-} from './base-query';
+} from './base-query.ts';
 /** Re-exports all endpoint input/output types. */
-export * from './types';
+export * from './types/index.ts';
 /** Re-exports each resource's RTK Query hooks and its typed api handle (e.g. `usersApi`). */
-export * from './endpoints/apps';
-export * from './endpoints/events';
-export * from './endpoints/finance';
-export * from './endpoints/staff';
-export * from './endpoints/users';
-export * from './endpoints/webhooks';
-export * from './endpoints/workspaces';
+export * from './endpoints/apps.ts';
+export * from './endpoints/events.ts';
+export * from './endpoints/finance.ts';
+export * from './endpoints/staff.ts';
+export * from './endpoints/users.ts';
+export * from './endpoints/webhooks.ts';
+export * from './endpoints/workspaces.ts';

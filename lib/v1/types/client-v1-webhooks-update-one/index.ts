@@ -7,5 +7,5 @@
  */
 
 /** Re-exports input and output types for this endpoint. */
-export { type ClientV1WebhooksUpdateOneInput } from './input';
-export { type ClientV1WebhooksUpdateOneOutput } from './output';
+export { type ClientV1WebhooksUpdateOneInput } from './input.ts';
+export { type ClientV1WebhooksUpdateOneOutput } from './output.ts';

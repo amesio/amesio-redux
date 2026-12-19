@@ -336,7 +336,7 @@ const clientOf = (options: BaseQueryConfig = {}): Client => {
     ...options,
     userAgentProducts: [
       ...callerProducts,
-      'amesio-redux/1.0.1',
+      'amesio-redux/1.0.5',
     ],
   });
 };

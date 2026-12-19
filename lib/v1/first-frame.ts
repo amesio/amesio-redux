@@ -25,7 +25,7 @@
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { useMemo, useSyncExternalStore } from 'react';
 
-import { peekEpoch, peekRead, subscribePeek, type OfflineEndpointMeta } from './base-query';
+import { peekEpoch, peekRead, subscribePeek, type OfflineEndpointMeta } from './base-query.ts';
 
 /*
  * Module types

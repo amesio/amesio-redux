@@ -6,6 +6,7 @@
  * Module dependencies
  */
 
+import { type MutationDefinition, type QueryDefinition } from '@reduxjs/toolkit/query/react';
 import {
   ClientV1WorkspacesApproveBookingCommand,
   ClientV1WorkspacesArchiveClientCommand,
@@ -30,52 +31,95 @@ import {
   ClientV1WorkspacesUpdateClientCommand,
   ClientV1WorkspacesUpsertClientCommand,
 } from '@amesio/typescript/v1';
-import { api } from '../api';
-import { withFirstFrame } from '../first-frame';
-import { type ClientV1WorkspacesApproveBookingInput } from '../types/client-v1-workspaces-approve-booking/input';
-import { type ClientV1WorkspacesApproveBookingOutput } from '../types/client-v1-workspaces-approve-booking/output';
-import { type ClientV1WorkspacesArchiveClientInput } from '../types/client-v1-workspaces-archive-client/input';
-import { type ClientV1WorkspacesArchiveClientOutput } from '../types/client-v1-workspaces-archive-client/output';
-import { type ClientV1WorkspacesCancelBookingInput } from '../types/client-v1-workspaces-cancel-booking/input';
-import { type ClientV1WorkspacesCancelBookingOutput } from '../types/client-v1-workspaces-cancel-booking/output';
-import { type ClientV1WorkspacesCheckInBookingInput } from '../types/client-v1-workspaces-check-in-booking/input';
-import { type ClientV1WorkspacesCheckInBookingOutput } from '../types/client-v1-workspaces-check-in-booking/output';
-import { type ClientV1WorkspacesCreateBookingInput } from '../types/client-v1-workspaces-create-booking/input';
-import { type ClientV1WorkspacesCreateBookingOutput } from '../types/client-v1-workspaces-create-booking/output';
-import { type ClientV1WorkspacesCreateClientInput } from '../types/client-v1-workspaces-create-client/input';
-import { type ClientV1WorkspacesCreateClientOutput } from '../types/client-v1-workspaces-create-client/output';
-import { type ClientV1WorkspacesReadOneInput } from '../types/client-v1-workspaces-read-one/input';
-import { type ClientV1WorkspacesReadOneOutput } from '../types/client-v1-workspaces-read-one/output';
-import { type ClientV1WorkspacesListServiceTypesInput } from '../types/client-v1-workspaces-list-service-types/input';
-import { type ClientV1WorkspacesListServiceTypesOutput } from '../types/client-v1-workspaces-list-service-types/output';
-import { type ClientV1WorkspacesReadWorkspaceBookingsInput } from '../types/client-v1-workspaces-read-workspace-bookings/input';
-import { type ClientV1WorkspacesReadWorkspaceBookingsOutput } from '../types/client-v1-workspaces-read-workspace-bookings/output';
-import { type ClientV1WorkspacesReadClientBookingsInput } from '../types/client-v1-workspaces-read-client-bookings/input';
-import { type ClientV1WorkspacesReadClientBookingsOutput } from '../types/client-v1-workspaces-read-client-bookings/output';
-import { type ClientV1WorkspacesListClientsInput } from '../types/client-v1-workspaces-list-clients/input';
-import { type ClientV1WorkspacesListClientsOutput } from '../types/client-v1-workspaces-list-clients/output';
-import { type ClientV1WorkspacesListSlotsInput } from '../types/client-v1-workspaces-list-slots/input';
-import { type ClientV1WorkspacesListSlotsOutput } from '../types/client-v1-workspaces-list-slots/output';
-import { type ClientV1WorkspacesReadWorkspaceStaffInput } from '../types/client-v1-workspaces-read-workspace-staff/input';
-import { type ClientV1WorkspacesReadWorkspaceStaffOutput } from '../types/client-v1-workspaces-read-workspace-staff/output';
-import { type ClientV1WorkspacesMarkNoShowInput } from '../types/client-v1-workspaces-mark-no-show/input';
-import { type ClientV1WorkspacesMarkNoShowOutput } from '../types/client-v1-workspaces-mark-no-show/output';
-import { type ClientV1WorkspacesReadBookingTimelineInput } from '../types/client-v1-workspaces-read-booking-timeline/input';
-import { type ClientV1WorkspacesReadBookingTimelineOutput } from '../types/client-v1-workspaces-read-booking-timeline/output';
-import { type ClientV1WorkspacesReadServiceTypeInput } from '../types/client-v1-workspaces-read-service-type/input';
-import { type ClientV1WorkspacesReadServiceTypeOutput } from '../types/client-v1-workspaces-read-service-type/output';
-import { type ClientV1WorkspacesReadWorkspaceBookingInput } from '../types/client-v1-workspaces-read-workspace-booking/input';
-import { type ClientV1WorkspacesReadWorkspaceBookingOutput } from '../types/client-v1-workspaces-read-workspace-booking/output';
-import { type ClientV1WorkspacesReadClientInput } from '../types/client-v1-workspaces-read-client/input';
-import { type ClientV1WorkspacesReadClientOutput } from '../types/client-v1-workspaces-read-client/output';
-import { type ClientV1WorkspacesRejectBookingInput } from '../types/client-v1-workspaces-reject-booking/input';
-import { type ClientV1WorkspacesRejectBookingOutput } from '../types/client-v1-workspaces-reject-booking/output';
-import { type ClientV1WorkspacesRescheduleBookingInput } from '../types/client-v1-workspaces-reschedule-booking/input';
-import { type ClientV1WorkspacesRescheduleBookingOutput } from '../types/client-v1-workspaces-reschedule-booking/output';
-import { type ClientV1WorkspacesUpdateClientInput } from '../types/client-v1-workspaces-update-client/input';
-import { type ClientV1WorkspacesUpdateClientOutput } from '../types/client-v1-workspaces-update-client/output';
-import { type ClientV1WorkspacesUpsertClientInput } from '../types/client-v1-workspaces-upsert-client/input';
-import { type ClientV1WorkspacesUpsertClientOutput } from '../types/client-v1-workspaces-upsert-client/output';
+import {
+  type AmesioApi,
+  type AmesioBaseQuery,
+  api,
+  type ReducerPath,
+  type TagType,
+} from '../api.ts';
+import { withFirstFrame } from '../first-frame.ts';
+import { type ClientV1WorkspacesApproveBookingInput } from '../types/client-v1-workspaces-approve-booking/input.ts';
+import { type ClientV1WorkspacesApproveBookingOutput } from '../types/client-v1-workspaces-approve-booking/output.ts';
+import { type ClientV1WorkspacesArchiveClientInput } from '../types/client-v1-workspaces-archive-client/input.ts';
+import { type ClientV1WorkspacesArchiveClientOutput } from '../types/client-v1-workspaces-archive-client/output.ts';
+import { type ClientV1WorkspacesCancelBookingInput } from '../types/client-v1-workspaces-cancel-booking/input.ts';
+import { type ClientV1WorkspacesCancelBookingOutput } from '../types/client-v1-workspaces-cancel-booking/output.ts';
+import { type ClientV1WorkspacesCheckInBookingInput } from '../types/client-v1-workspaces-check-in-booking/input.ts';
+import { type ClientV1WorkspacesCheckInBookingOutput } from '../types/client-v1-workspaces-check-in-booking/output.ts';
+import { type ClientV1WorkspacesCreateBookingInput } from '../types/client-v1-workspaces-create-booking/input.ts';
+import { type ClientV1WorkspacesCreateBookingOutput } from '../types/client-v1-workspaces-create-booking/output.ts';
+import { type ClientV1WorkspacesCreateClientInput } from '../types/client-v1-workspaces-create-client/input.ts';
+import { type ClientV1WorkspacesCreateClientOutput } from '../types/client-v1-workspaces-create-client/output.ts';
+import { type ClientV1WorkspacesReadOneInput } from '../types/client-v1-workspaces-read-one/input.ts';
+import { type ClientV1WorkspacesReadOneOutput } from '../types/client-v1-workspaces-read-one/output.ts';
+import { type ClientV1WorkspacesListServiceTypesInput } from '../types/client-v1-workspaces-list-service-types/input.ts';
+import { type ClientV1WorkspacesListServiceTypesOutput } from '../types/client-v1-workspaces-list-service-types/output.ts';
+import { type ClientV1WorkspacesReadWorkspaceBookingsInput } from '../types/client-v1-workspaces-read-workspace-bookings/input.ts';
+import { type ClientV1WorkspacesReadWorkspaceBookingsOutput } from '../types/client-v1-workspaces-read-workspace-bookings/output.ts';
+import { type ClientV1WorkspacesReadClientBookingsInput } from '../types/client-v1-workspaces-read-client-bookings/input.ts';
+import { type ClientV1WorkspacesReadClientBookingsOutput } from '../types/client-v1-workspaces-read-client-bookings/output.ts';
+import { type ClientV1WorkspacesListClientsInput } from '../types/client-v1-workspaces-list-clients/input.ts';
+import { type ClientV1WorkspacesListClientsOutput } from '../types/client-v1-workspaces-list-clients/output.ts';
+import { type ClientV1WorkspacesListSlotsInput } from '../types/client-v1-workspaces-list-slots/input.ts';
+import { type ClientV1WorkspacesListSlotsOutput } from '../types/client-v1-workspaces-list-slots/output.ts';
+import { type ClientV1WorkspacesReadWorkspaceStaffInput } from '../types/client-v1-workspaces-read-workspace-staff/input.ts';
+import { type ClientV1WorkspacesReadWorkspaceStaffOutput } from '../types/client-v1-workspaces-read-workspace-staff/output.ts';
+import { type ClientV1WorkspacesMarkNoShowInput } from '../types/client-v1-workspaces-mark-no-show/input.ts';
+import { type ClientV1WorkspacesMarkNoShowOutput } from '../types/client-v1-workspaces-mark-no-show/output.ts';
+import { type ClientV1WorkspacesReadBookingTimelineInput } from '../types/client-v1-workspaces-read-booking-timeline/input.ts';
+import { type ClientV1WorkspacesReadBookingTimelineOutput } from '../types/client-v1-workspaces-read-booking-timeline/output.ts';
+import { type ClientV1WorkspacesReadServiceTypeInput } from '../types/client-v1-workspaces-read-service-type/input.ts';
+import { type ClientV1WorkspacesReadServiceTypeOutput } from '../types/client-v1-workspaces-read-service-type/output.ts';
+import { type ClientV1WorkspacesReadWorkspaceBookingInput } from '../types/client-v1-workspaces-read-workspace-booking/input.ts';
+import { type ClientV1WorkspacesReadWorkspaceBookingOutput } from '../types/client-v1-workspaces-read-workspace-booking/output.ts';
+import { type ClientV1WorkspacesReadClientInput } from '../types/client-v1-workspaces-read-client/input.ts';
+import { type ClientV1WorkspacesReadClientOutput } from '../types/client-v1-workspaces-read-client/output.ts';
+import { type ClientV1WorkspacesRejectBookingInput } from '../types/client-v1-workspaces-reject-booking/input.ts';
+import { type ClientV1WorkspacesRejectBookingOutput } from '../types/client-v1-workspaces-reject-booking/output.ts';
+import { type ClientV1WorkspacesRescheduleBookingInput } from '../types/client-v1-workspaces-reschedule-booking/input.ts';
+import { type ClientV1WorkspacesRescheduleBookingOutput } from '../types/client-v1-workspaces-reschedule-booking/output.ts';
+import { type ClientV1WorkspacesUpdateClientInput } from '../types/client-v1-workspaces-update-client/input.ts';
+import { type ClientV1WorkspacesUpdateClientOutput } from '../types/client-v1-workspaces-update-client/output.ts';
+import { type ClientV1WorkspacesUpsertClientInput } from '../types/client-v1-workspaces-upsert-client/input.ts';
+import { type ClientV1WorkspacesUpsertClientOutput } from '../types/client-v1-workspaces-upsert-client/output.ts';
+
+/*
+ * Module types
+ */
+
+/**
+ * WorkspacesDefinitions
+ *
+ * The `workspaces` resource's endpoints: each one's argument (the SDK
+ * input, plus headers) and answer. Written out rather than inferred, so the
+ * handle's type and its hooks' are part of the package's declared API (JSR
+ * publishes no inferred export type).
+ */
+export type WorkspacesDefinitions = {
+  clientV1WorkspacesReadOne: QueryDefinition<ClientV1WorkspacesReadOneInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesReadOneOutput, ReducerPath>;
+  clientV1WorkspacesListServiceTypes: QueryDefinition<ClientV1WorkspacesListServiceTypesInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesListServiceTypesOutput, ReducerPath>;
+  clientV1WorkspacesReadWorkspaceBookings: QueryDefinition<ClientV1WorkspacesReadWorkspaceBookingsInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesReadWorkspaceBookingsOutput, ReducerPath>;
+  clientV1WorkspacesReadClientBookings: QueryDefinition<ClientV1WorkspacesReadClientBookingsInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesReadClientBookingsOutput, ReducerPath>;
+  clientV1WorkspacesListClients: QueryDefinition<ClientV1WorkspacesListClientsInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesListClientsOutput, ReducerPath>;
+  clientV1WorkspacesListSlots: QueryDefinition<ClientV1WorkspacesListSlotsInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesListSlotsOutput, ReducerPath>;
+  clientV1WorkspacesReadWorkspaceStaff: QueryDefinition<ClientV1WorkspacesReadWorkspaceStaffInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesReadWorkspaceStaffOutput, ReducerPath>;
+  clientV1WorkspacesReadBookingTimeline: QueryDefinition<ClientV1WorkspacesReadBookingTimelineInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesReadBookingTimelineOutput, ReducerPath>;
+  clientV1WorkspacesReadServiceType: QueryDefinition<ClientV1WorkspacesReadServiceTypeInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesReadServiceTypeOutput, ReducerPath>;
+  clientV1WorkspacesReadWorkspaceBooking: QueryDefinition<ClientV1WorkspacesReadWorkspaceBookingInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesReadWorkspaceBookingOutput, ReducerPath>;
+  clientV1WorkspacesReadClient: QueryDefinition<ClientV1WorkspacesReadClientInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesReadClientOutput, ReducerPath>;
+  clientV1WorkspacesApproveBooking: MutationDefinition<ClientV1WorkspacesApproveBookingInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesApproveBookingOutput, ReducerPath>;
+  clientV1WorkspacesArchiveClient: MutationDefinition<ClientV1WorkspacesArchiveClientInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesArchiveClientOutput, ReducerPath>;
+  clientV1WorkspacesCancelBooking: MutationDefinition<ClientV1WorkspacesCancelBookingInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesCancelBookingOutput, ReducerPath>;
+  clientV1WorkspacesCheckInBooking: MutationDefinition<ClientV1WorkspacesCheckInBookingInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesCheckInBookingOutput, ReducerPath>;
+  clientV1WorkspacesCreateBooking: MutationDefinition<ClientV1WorkspacesCreateBookingInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesCreateBookingOutput, ReducerPath>;
+  clientV1WorkspacesCreateClient: MutationDefinition<ClientV1WorkspacesCreateClientInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesCreateClientOutput, ReducerPath>;
+  clientV1WorkspacesMarkNoShow: MutationDefinition<ClientV1WorkspacesMarkNoShowInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesMarkNoShowOutput, ReducerPath>;
+  clientV1WorkspacesRejectBooking: MutationDefinition<ClientV1WorkspacesRejectBookingInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesRejectBookingOutput, ReducerPath>;
+  clientV1WorkspacesRescheduleBooking: MutationDefinition<ClientV1WorkspacesRescheduleBookingInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesRescheduleBookingOutput, ReducerPath>;
+  clientV1WorkspacesUpdateClient: MutationDefinition<ClientV1WorkspacesUpdateClientInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesUpdateClientOutput, ReducerPath>;
+  clientV1WorkspacesUpsertClient: MutationDefinition<ClientV1WorkspacesUpsertClientInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1WorkspacesUpsertClientOutput, ReducerPath>;
+};
 
 /*
  * Module
@@ -89,7 +133,7 @@ import { type ClientV1WorkspacesUpsertClientOutput } from '../types/client-v1-wo
  * `util.updateQueryData('<endpoint>', …)` and `endpoints.<endpoint>` by name.
  * `injectEndpoints` returns the same object as `api`: this adds no runtime.
  */
-export const workspacesApi = api.injectEndpoints({
+export const workspacesApi: AmesioApi<WorkspacesDefinitions> = api.injectEndpoints({
   endpoints: (build) => ({
 
     /**
@@ -472,145 +516,145 @@ export const workspacesApi = api.injectEndpoints({
  */
 
 /** RTK Query lazy hook for the clientV1WorkspacesReadOne endpoint. */
-export const { useLazyClientV1WorkspacesReadOneQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesReadOneQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesReadOneQuery'] = workspacesApi.useLazyClientV1WorkspacesReadOneQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesReadOne endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesReadOneQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesReadOneQuery, {
+export const useClientV1WorkspacesReadOneQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesReadOneQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesReadOneQuery, {
   endpointName: 'clientV1WorkspacesReadOne',
   offline: {"resource":"workspaces","action":"read-one","kind":"read-one","tag":"Workspaces","idParam":"workspaceId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesListServiceTypes endpoint. */
-export const { useLazyClientV1WorkspacesListServiceTypesQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesListServiceTypesQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesListServiceTypesQuery'] = workspacesApi.useLazyClientV1WorkspacesListServiceTypesQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesListServiceTypes endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesListServiceTypesQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesListServiceTypesQuery, {
+export const useClientV1WorkspacesListServiceTypesQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesListServiceTypesQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesListServiceTypesQuery, {
   endpointName: 'clientV1WorkspacesListServiceTypes',
   offline: {"resource":"workspaces","action":"list-service-types","kind":"read-many","tag":"Workspaces","idParam":"workspaceId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesReadWorkspaceBookings endpoint. */
-export const { useLazyClientV1WorkspacesReadWorkspaceBookingsQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesReadWorkspaceBookingsQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesReadWorkspaceBookingsQuery'] = workspacesApi.useLazyClientV1WorkspacesReadWorkspaceBookingsQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesReadWorkspaceBookings endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesReadWorkspaceBookingsQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesReadWorkspaceBookingsQuery, {
+export const useClientV1WorkspacesReadWorkspaceBookingsQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesReadWorkspaceBookingsQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesReadWorkspaceBookingsQuery, {
   endpointName: 'clientV1WorkspacesReadWorkspaceBookings',
   offline: {"resource":"workspaces","action":"read-workspace-bookings","kind":"read-one","tag":"Workspaces","idParam":"workspaceId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesReadClientBookings endpoint. */
-export const { useLazyClientV1WorkspacesReadClientBookingsQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesReadClientBookingsQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesReadClientBookingsQuery'] = workspacesApi.useLazyClientV1WorkspacesReadClientBookingsQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesReadClientBookings endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesReadClientBookingsQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesReadClientBookingsQuery, {
+export const useClientV1WorkspacesReadClientBookingsQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesReadClientBookingsQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesReadClientBookingsQuery, {
   endpointName: 'clientV1WorkspacesReadClientBookings',
   offline: {"resource":"workspaces","action":"read-client-bookings","kind":"read-one","tag":"Workspaces","idParam":"clientId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesListClients endpoint. */
-export const { useLazyClientV1WorkspacesListClientsQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesListClientsQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesListClientsQuery'] = workspacesApi.useLazyClientV1WorkspacesListClientsQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesListClients endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesListClientsQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesListClientsQuery, {
+export const useClientV1WorkspacesListClientsQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesListClientsQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesListClientsQuery, {
   endpointName: 'clientV1WorkspacesListClients',
   offline: {"resource":"workspaces","action":"list-clients","kind":"read-many","tag":"Workspaces","idParam":"workspaceId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesListSlots endpoint. */
-export const { useLazyClientV1WorkspacesListSlotsQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesListSlotsQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesListSlotsQuery'] = workspacesApi.useLazyClientV1WorkspacesListSlotsQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesListSlots endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesListSlotsQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesListSlotsQuery, {
+export const useClientV1WorkspacesListSlotsQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesListSlotsQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesListSlotsQuery, {
   endpointName: 'clientV1WorkspacesListSlots',
   offline: {"resource":"workspaces","action":"list-slots","kind":"read-many","tag":"Workspaces","idParam":"workspaceId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesReadWorkspaceStaff endpoint. */
-export const { useLazyClientV1WorkspacesReadWorkspaceStaffQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesReadWorkspaceStaffQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesReadWorkspaceStaffQuery'] = workspacesApi.useLazyClientV1WorkspacesReadWorkspaceStaffQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesReadWorkspaceStaff endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesReadWorkspaceStaffQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesReadWorkspaceStaffQuery, {
+export const useClientV1WorkspacesReadWorkspaceStaffQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesReadWorkspaceStaffQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesReadWorkspaceStaffQuery, {
   endpointName: 'clientV1WorkspacesReadWorkspaceStaff',
   offline: {"resource":"workspaces","action":"read-workspace-staff","kind":"read-one","tag":"Workspaces","idParam":"workspaceId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesReadBookingTimeline endpoint. */
-export const { useLazyClientV1WorkspacesReadBookingTimelineQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesReadBookingTimelineQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesReadBookingTimelineQuery'] = workspacesApi.useLazyClientV1WorkspacesReadBookingTimelineQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesReadBookingTimeline endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesReadBookingTimelineQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesReadBookingTimelineQuery, {
+export const useClientV1WorkspacesReadBookingTimelineQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesReadBookingTimelineQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesReadBookingTimelineQuery, {
   endpointName: 'clientV1WorkspacesReadBookingTimeline',
   offline: {"resource":"workspaces","action":"read-booking-timeline","kind":"read-one","tag":"Workspaces","idParam":"bookingId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesReadServiceType endpoint. */
-export const { useLazyClientV1WorkspacesReadServiceTypeQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesReadServiceTypeQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesReadServiceTypeQuery'] = workspacesApi.useLazyClientV1WorkspacesReadServiceTypeQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesReadServiceType endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesReadServiceTypeQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesReadServiceTypeQuery, {
+export const useClientV1WorkspacesReadServiceTypeQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesReadServiceTypeQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesReadServiceTypeQuery, {
   endpointName: 'clientV1WorkspacesReadServiceType',
   offline: {"resource":"workspaces","action":"read-service-type","kind":"read-one","tag":"Workspaces","idParam":"serviceTypeId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesReadWorkspaceBooking endpoint. */
-export const { useLazyClientV1WorkspacesReadWorkspaceBookingQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesReadWorkspaceBookingQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesReadWorkspaceBookingQuery'] = workspacesApi.useLazyClientV1WorkspacesReadWorkspaceBookingQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesReadWorkspaceBooking endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesReadWorkspaceBookingQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesReadWorkspaceBookingQuery, {
+export const useClientV1WorkspacesReadWorkspaceBookingQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesReadWorkspaceBookingQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesReadWorkspaceBookingQuery, {
   endpointName: 'clientV1WorkspacesReadWorkspaceBooking',
   offline: {"resource":"workspaces","action":"read-workspace-booking","kind":"read-one","tag":"Workspaces","idParam":"bookingId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query lazy hook for the clientV1WorkspacesReadClient endpoint. */
-export const { useLazyClientV1WorkspacesReadClientQuery } = workspacesApi;
+export const useLazyClientV1WorkspacesReadClientQuery: AmesioApi<WorkspacesDefinitions>['useLazyClientV1WorkspacesReadClientQuery'] = workspacesApi.useLazyClientV1WorkspacesReadClientQuery;
 /**
  * RTK Query hook for the clientV1WorkspacesReadClient endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1WorkspacesReadClientQuery = withFirstFrame(workspacesApi.useClientV1WorkspacesReadClientQuery, {
+export const useClientV1WorkspacesReadClientQuery: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesReadClientQuery'] = withFirstFrame(workspacesApi.useClientV1WorkspacesReadClientQuery, {
   endpointName: 'clientV1WorkspacesReadClient',
   offline: {"resource":"workspaces","action":"read-client","kind":"read-one","tag":"Workspaces","idParam":"clientId","listEndpoints":["clientV1WorkspacesListServiceTypes","clientV1WorkspacesListClients","clientV1WorkspacesListSlots"],"readOneEndpoint":"clientV1WorkspacesReadOne"},
 });
 /** RTK Query mutation hook for the clientV1WorkspacesApproveBooking endpoint. */
-export const { useClientV1WorkspacesApproveBookingMutation } = workspacesApi;
+export const useClientV1WorkspacesApproveBookingMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesApproveBookingMutation'] = workspacesApi.useClientV1WorkspacesApproveBookingMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesArchiveClient endpoint. */
-export const { useClientV1WorkspacesArchiveClientMutation } = workspacesApi;
+export const useClientV1WorkspacesArchiveClientMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesArchiveClientMutation'] = workspacesApi.useClientV1WorkspacesArchiveClientMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesCancelBooking endpoint. */
-export const { useClientV1WorkspacesCancelBookingMutation } = workspacesApi;
+export const useClientV1WorkspacesCancelBookingMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesCancelBookingMutation'] = workspacesApi.useClientV1WorkspacesCancelBookingMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesCheckInBooking endpoint. */
-export const { useClientV1WorkspacesCheckInBookingMutation } = workspacesApi;
+export const useClientV1WorkspacesCheckInBookingMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesCheckInBookingMutation'] = workspacesApi.useClientV1WorkspacesCheckInBookingMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesCreateBooking endpoint. */
-export const { useClientV1WorkspacesCreateBookingMutation } = workspacesApi;
+export const useClientV1WorkspacesCreateBookingMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesCreateBookingMutation'] = workspacesApi.useClientV1WorkspacesCreateBookingMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesCreateClient endpoint. */
-export const { useClientV1WorkspacesCreateClientMutation } = workspacesApi;
+export const useClientV1WorkspacesCreateClientMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesCreateClientMutation'] = workspacesApi.useClientV1WorkspacesCreateClientMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesMarkNoShow endpoint. */
-export const { useClientV1WorkspacesMarkNoShowMutation } = workspacesApi;
+export const useClientV1WorkspacesMarkNoShowMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesMarkNoShowMutation'] = workspacesApi.useClientV1WorkspacesMarkNoShowMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesRejectBooking endpoint. */
-export const { useClientV1WorkspacesRejectBookingMutation } = workspacesApi;
+export const useClientV1WorkspacesRejectBookingMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesRejectBookingMutation'] = workspacesApi.useClientV1WorkspacesRejectBookingMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesRescheduleBooking endpoint. */
-export const { useClientV1WorkspacesRescheduleBookingMutation } = workspacesApi;
+export const useClientV1WorkspacesRescheduleBookingMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesRescheduleBookingMutation'] = workspacesApi.useClientV1WorkspacesRescheduleBookingMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesUpdateClient endpoint. */
-export const { useClientV1WorkspacesUpdateClientMutation } = workspacesApi;
+export const useClientV1WorkspacesUpdateClientMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesUpdateClientMutation'] = workspacesApi.useClientV1WorkspacesUpdateClientMutation;
 /** RTK Query mutation hook for the clientV1WorkspacesUpsertClient endpoint. */
-export const { useClientV1WorkspacesUpsertClientMutation } = workspacesApi;
+export const useClientV1WorkspacesUpsertClientMutation: AmesioApi<WorkspacesDefinitions>['useClientV1WorkspacesUpsertClientMutation'] = workspacesApi.useClientV1WorkspacesUpsertClientMutation;

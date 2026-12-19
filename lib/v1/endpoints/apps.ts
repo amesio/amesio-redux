@@ -6,15 +6,39 @@
  * Module dependencies
  */
 
+import { type MutationDefinition, type QueryDefinition } from '@reduxjs/toolkit/query/react';
 import {
   ClientV1AppsCancelAddedEventCommand,
   ClientV1AppsUpdateAddedEventCommand,
 } from '@amesio/typescript/v1';
-import { api } from '../api';
-import { type ClientV1AppsCancelAddedEventInput } from '../types/client-v1-apps-cancel-added-event/input';
-import { type ClientV1AppsCancelAddedEventOutput } from '../types/client-v1-apps-cancel-added-event/output';
-import { type ClientV1AppsUpdateAddedEventInput } from '../types/client-v1-apps-update-added-event/input';
-import { type ClientV1AppsUpdateAddedEventOutput } from '../types/client-v1-apps-update-added-event/output';
+import {
+  type AmesioApi,
+  type AmesioBaseQuery,
+  api,
+  type ReducerPath,
+  type TagType,
+} from '../api.ts';
+import { type ClientV1AppsCancelAddedEventInput } from '../types/client-v1-apps-cancel-added-event/input.ts';
+import { type ClientV1AppsCancelAddedEventOutput } from '../types/client-v1-apps-cancel-added-event/output.ts';
+import { type ClientV1AppsUpdateAddedEventInput } from '../types/client-v1-apps-update-added-event/input.ts';
+import { type ClientV1AppsUpdateAddedEventOutput } from '../types/client-v1-apps-update-added-event/output.ts';
+
+/*
+ * Module types
+ */
+
+/**
+ * AppsDefinitions
+ *
+ * The `apps` resource's endpoints: each one's argument (the SDK
+ * input, plus headers) and answer. Written out rather than inferred, so the
+ * handle's type and its hooks' are part of the package's declared API (JSR
+ * publishes no inferred export type).
+ */
+export type AppsDefinitions = {
+  clientV1AppsCancelAddedEvent: MutationDefinition<ClientV1AppsCancelAddedEventInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1AppsCancelAddedEventOutput, ReducerPath>;
+  clientV1AppsUpdateAddedEvent: MutationDefinition<ClientV1AppsUpdateAddedEventInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1AppsUpdateAddedEventOutput, ReducerPath>;
+};
 
 /*
  * Module
@@ -28,7 +52,7 @@ import { type ClientV1AppsUpdateAddedEventOutput } from '../types/client-v1-apps
  * `util.updateQueryData('<endpoint>', …)` and `endpoints.<endpoint>` by name.
  * `injectEndpoints` returns the same object as `api`: this adds no runtime.
  */
-export const appsApi = api.injectEndpoints({
+export const appsApi: AmesioApi<AppsDefinitions> = api.injectEndpoints({
   endpoints: (build) => ({
 
     /**
@@ -73,6 +97,6 @@ export const appsApi = api.injectEndpoints({
  */
 
 /** RTK Query mutation hook for the clientV1AppsCancelAddedEvent endpoint. */
-export const { useClientV1AppsCancelAddedEventMutation } = appsApi;
+export const useClientV1AppsCancelAddedEventMutation: AmesioApi<AppsDefinitions>['useClientV1AppsCancelAddedEventMutation'] = appsApi.useClientV1AppsCancelAddedEventMutation;
 /** RTK Query mutation hook for the clientV1AppsUpdateAddedEvent endpoint. */
-export const { useClientV1AppsUpdateAddedEventMutation } = appsApi;
+export const useClientV1AppsUpdateAddedEventMutation: AmesioApi<AppsDefinitions>['useClientV1AppsUpdateAddedEventMutation'] = appsApi.useClientV1AppsUpdateAddedEventMutation;

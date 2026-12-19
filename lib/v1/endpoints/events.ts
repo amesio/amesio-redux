@@ -6,15 +6,39 @@
  * Module dependencies
  */
 
+import { type MutationDefinition, type QueryDefinition } from '@reduxjs/toolkit/query/react';
 import {
   ClientV1EventsCreateEventCommand,
   ClientV1EventsCreateEventInviteCommand,
 } from '@amesio/typescript/v1';
-import { api } from '../api';
-import { type ClientV1EventsCreateEventInput } from '../types/client-v1-events-create-event/input';
-import { type ClientV1EventsCreateEventOutput } from '../types/client-v1-events-create-event/output';
-import { type ClientV1EventsCreateEventInviteInput } from '../types/client-v1-events-create-event-invite/input';
-import { type ClientV1EventsCreateEventInviteOutput } from '../types/client-v1-events-create-event-invite/output';
+import {
+  type AmesioApi,
+  type AmesioBaseQuery,
+  api,
+  type ReducerPath,
+  type TagType,
+} from '../api.ts';
+import { type ClientV1EventsCreateEventInput } from '../types/client-v1-events-create-event/input.ts';
+import { type ClientV1EventsCreateEventOutput } from '../types/client-v1-events-create-event/output.ts';
+import { type ClientV1EventsCreateEventInviteInput } from '../types/client-v1-events-create-event-invite/input.ts';
+import { type ClientV1EventsCreateEventInviteOutput } from '../types/client-v1-events-create-event-invite/output.ts';
+
+/*
+ * Module types
+ */
+
+/**
+ * EventsDefinitions
+ *
+ * The `events` resource's endpoints: each one's argument (the SDK
+ * input, plus headers) and answer. Written out rather than inferred, so the
+ * handle's type and its hooks' are part of the package's declared API (JSR
+ * publishes no inferred export type).
+ */
+export type EventsDefinitions = {
+  clientV1EventsCreateEvent: MutationDefinition<ClientV1EventsCreateEventInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1EventsCreateEventOutput, ReducerPath>;
+  clientV1EventsCreateEventInvite: MutationDefinition<ClientV1EventsCreateEventInviteInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1EventsCreateEventInviteOutput, ReducerPath>;
+};
 
 /*
  * Module
@@ -28,7 +52,7 @@ import { type ClientV1EventsCreateEventInviteOutput } from '../types/client-v1-e
  * `util.updateQueryData('<endpoint>', …)` and `endpoints.<endpoint>` by name.
  * `injectEndpoints` returns the same object as `api`: this adds no runtime.
  */
-export const eventsApi = api.injectEndpoints({
+export const eventsApi: AmesioApi<EventsDefinitions> = api.injectEndpoints({
   endpoints: (build) => ({
 
     /**
@@ -64,6 +88,6 @@ export const eventsApi = api.injectEndpoints({
  */
 
 /** RTK Query mutation hook for the clientV1EventsCreateEvent endpoint. */
-export const { useClientV1EventsCreateEventMutation } = eventsApi;
+export const useClientV1EventsCreateEventMutation: AmesioApi<EventsDefinitions>['useClientV1EventsCreateEventMutation'] = eventsApi.useClientV1EventsCreateEventMutation;
 /** RTK Query mutation hook for the clientV1EventsCreateEventInvite endpoint. */
-export const { useClientV1EventsCreateEventInviteMutation } = eventsApi;
+export const useClientV1EventsCreateEventInviteMutation: AmesioApi<EventsDefinitions>['useClientV1EventsCreateEventInviteMutation'] = eventsApi.useClientV1EventsCreateEventInviteMutation;

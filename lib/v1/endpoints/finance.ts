@@ -6,19 +6,44 @@
  * Module dependencies
  */
 
+import { type MutationDefinition, type QueryDefinition } from '@reduxjs/toolkit/query/react';
 import {
   ClientV1FinanceReadInvoiceSummaryCommand,
   ClientV1FinanceReadInvoiceSummariesCommand,
   ClientV1FinanceReadWorkspacePaymentsCommand,
 } from '@amesio/typescript/v1';
-import { api } from '../api';
-import { withFirstFrame } from '../first-frame';
-import { type ClientV1FinanceReadInvoiceSummaryInput } from '../types/client-v1-finance-read-invoice-summary/input';
-import { type ClientV1FinanceReadInvoiceSummaryOutput } from '../types/client-v1-finance-read-invoice-summary/output';
-import { type ClientV1FinanceReadInvoiceSummariesInput } from '../types/client-v1-finance-read-invoice-summaries/input';
-import { type ClientV1FinanceReadInvoiceSummariesOutput } from '../types/client-v1-finance-read-invoice-summaries/output';
-import { type ClientV1FinanceReadWorkspacePaymentsInput } from '../types/client-v1-finance-read-workspace-payments/input';
-import { type ClientV1FinanceReadWorkspacePaymentsOutput } from '../types/client-v1-finance-read-workspace-payments/output';
+import {
+  type AmesioApi,
+  type AmesioBaseQuery,
+  api,
+  type ReducerPath,
+  type TagType,
+} from '../api.ts';
+import { withFirstFrame } from '../first-frame.ts';
+import { type ClientV1FinanceReadInvoiceSummaryInput } from '../types/client-v1-finance-read-invoice-summary/input.ts';
+import { type ClientV1FinanceReadInvoiceSummaryOutput } from '../types/client-v1-finance-read-invoice-summary/output.ts';
+import { type ClientV1FinanceReadInvoiceSummariesInput } from '../types/client-v1-finance-read-invoice-summaries/input.ts';
+import { type ClientV1FinanceReadInvoiceSummariesOutput } from '../types/client-v1-finance-read-invoice-summaries/output.ts';
+import { type ClientV1FinanceReadWorkspacePaymentsInput } from '../types/client-v1-finance-read-workspace-payments/input.ts';
+import { type ClientV1FinanceReadWorkspacePaymentsOutput } from '../types/client-v1-finance-read-workspace-payments/output.ts';
+
+/*
+ * Module types
+ */
+
+/**
+ * FinanceDefinitions
+ *
+ * The `finance` resource's endpoints: each one's argument (the SDK
+ * input, plus headers) and answer. Written out rather than inferred, so the
+ * handle's type and its hooks' are part of the package's declared API (JSR
+ * publishes no inferred export type).
+ */
+export type FinanceDefinitions = {
+  clientV1FinanceReadInvoiceSummary: QueryDefinition<ClientV1FinanceReadInvoiceSummaryInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1FinanceReadInvoiceSummaryOutput, ReducerPath>;
+  clientV1FinanceReadInvoiceSummaries: QueryDefinition<ClientV1FinanceReadInvoiceSummariesInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1FinanceReadInvoiceSummariesOutput, ReducerPath>;
+  clientV1FinanceReadWorkspacePayments: QueryDefinition<ClientV1FinanceReadWorkspacePaymentsInput & { headers?: Record<string, string> }, AmesioBaseQuery, TagType, ClientV1FinanceReadWorkspacePaymentsOutput, ReducerPath>;
+};
 
 /*
  * Module
@@ -32,7 +57,7 @@ import { type ClientV1FinanceReadWorkspacePaymentsOutput } from '../types/client
  * `util.updateQueryData('<endpoint>', …)` and `endpoints.<endpoint>` by name.
  * `injectEndpoints` returns the same object as `api`: this adds no runtime.
  */
-export const financeApi = api.injectEndpoints({
+export const financeApi: AmesioApi<FinanceDefinitions> = api.injectEndpoints({
   endpoints: (build) => ({
 
     /**
@@ -90,35 +115,35 @@ export const financeApi = api.injectEndpoints({
  */
 
 /** RTK Query lazy hook for the clientV1FinanceReadInvoiceSummary endpoint. */
-export const { useLazyClientV1FinanceReadInvoiceSummaryQuery } = financeApi;
+export const useLazyClientV1FinanceReadInvoiceSummaryQuery: AmesioApi<FinanceDefinitions>['useLazyClientV1FinanceReadInvoiceSummaryQuery'] = financeApi.useLazyClientV1FinanceReadInvoiceSummaryQuery;
 /**
  * RTK Query hook for the clientV1FinanceReadInvoiceSummary endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1FinanceReadInvoiceSummaryQuery = withFirstFrame(financeApi.useClientV1FinanceReadInvoiceSummaryQuery, {
+export const useClientV1FinanceReadInvoiceSummaryQuery: AmesioApi<FinanceDefinitions>['useClientV1FinanceReadInvoiceSummaryQuery'] = withFirstFrame(financeApi.useClientV1FinanceReadInvoiceSummaryQuery, {
   endpointName: 'clientV1FinanceReadInvoiceSummary',
   offline: {"resource":"finance","action":"read-invoice-summary","kind":"read-one","tag":"Finance","idParam":"invoiceId","readOneEndpoint":"clientV1FinanceReadInvoiceSummary"},
 });
 /** RTK Query lazy hook for the clientV1FinanceReadInvoiceSummaries endpoint. */
-export const { useLazyClientV1FinanceReadInvoiceSummariesQuery } = financeApi;
+export const useLazyClientV1FinanceReadInvoiceSummariesQuery: AmesioApi<FinanceDefinitions>['useLazyClientV1FinanceReadInvoiceSummariesQuery'] = financeApi.useLazyClientV1FinanceReadInvoiceSummariesQuery;
 /**
  * RTK Query hook for the clientV1FinanceReadInvoiceSummaries endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1FinanceReadInvoiceSummariesQuery = withFirstFrame(financeApi.useClientV1FinanceReadInvoiceSummariesQuery, {
+export const useClientV1FinanceReadInvoiceSummariesQuery: AmesioApi<FinanceDefinitions>['useClientV1FinanceReadInvoiceSummariesQuery'] = withFirstFrame(financeApi.useClientV1FinanceReadInvoiceSummariesQuery, {
   endpointName: 'clientV1FinanceReadInvoiceSummaries',
   offline: {"resource":"finance","action":"read-invoice-summaries","kind":"read-one","tag":"Finance","idParam":"workspaceId","readOneEndpoint":"clientV1FinanceReadInvoiceSummary"},
 });
 /** RTK Query lazy hook for the clientV1FinanceReadWorkspacePayments endpoint. */
-export const { useLazyClientV1FinanceReadWorkspacePaymentsQuery } = financeApi;
+export const useLazyClientV1FinanceReadWorkspacePaymentsQuery: AmesioApi<FinanceDefinitions>['useLazyClientV1FinanceReadWorkspacePaymentsQuery'] = financeApi.useLazyClientV1FinanceReadWorkspacePaymentsQuery;
 /**
  * RTK Query hook for the clientV1FinanceReadWorkspacePayments endpoint. Its first render
  * returns what the device holds for the read when an offline runtime is
  * installed (`withFirstFrame`); without one it is RTK Query's own hook.
  */
-export const useClientV1FinanceReadWorkspacePaymentsQuery = withFirstFrame(financeApi.useClientV1FinanceReadWorkspacePaymentsQuery, {
+export const useClientV1FinanceReadWorkspacePaymentsQuery: AmesioApi<FinanceDefinitions>['useClientV1FinanceReadWorkspacePaymentsQuery'] = withFirstFrame(financeApi.useClientV1FinanceReadWorkspacePaymentsQuery, {
   endpointName: 'clientV1FinanceReadWorkspacePayments',
   offline: {"resource":"finance","action":"read-workspace-payments","kind":"read-one","tag":"Finance","idParam":"workspaceId","readOneEndpoint":"clientV1FinanceReadInvoiceSummary"},
 });

@@ -6,8 +6,55 @@
  * Module dependencies
  */
 
-import { createApi, defaultSerializeQueryArgs } from '@reduxjs/toolkit/query/react';
-import { createBaseQuery } from './base-query';
+import {
+  type Api,
+  type BaseQueryFn,
+  type coreModuleName,
+  createApi,
+  defaultSerializeQueryArgs,
+  type EndpointDefinitions,
+  type reactHooksModuleName,
+} from '@reduxjs/toolkit/query/react';
+// Nothing is used from it here: RTK Query's React module imports react-redux,
+// an optional peer of @reduxjs/toolkit, and Deno resolves an optional peer
+// only when the importing graph names the package itself. Under Node.js and a
+// bundler it is the copy the application already installs.
+import 'react-redux';
+import {
+  type BaseQueryArgs,
+  type BaseQueryError,
+  type BaseQueryExtraOptions,
+  createBaseQuery,
+} from './base-query.ts';
+
+/*
+ * Module types
+ */
+
+/**
+ * The base query every endpoint sends through: an SDK command in, its answer
+ * or a `BaseQueryError` out.
+ */
+export type AmesioBaseQuery = BaseQueryFn<BaseQueryArgs, unknown, BaseQueryError, BaseQueryExtraOptions>;
+
+/**
+ * The slice's key in the store.
+ */
+export type ReducerPath = 'amesioPublicApi';
+
+/**
+ * The API slice with the given endpoints, and RTK Query's core and React
+ * hooks modules: `api` has none, each resource's handle its own. Written out
+ * rather than inferred, so the slice's type is part of the package's declared
+ * API (JSR publishes no inferred export type).
+ */
+export type AmesioApi<Definitions extends EndpointDefinitions = {}> = Api<
+  AmesioBaseQuery,
+  Definitions,
+  ReducerPath,
+  TagType,
+  typeof coreModuleName | typeof reactHooksModuleName
+>;
 
 /*
  * Module
@@ -18,7 +65,7 @@ import { createBaseQuery } from './base-query';
  *
  * Cache tag types derived from API resource groups.
  */
-export const TAG_TYPES = [
+export const TAG_TYPES: readonly ['Apps', 'Events', 'Finance', 'Staff', 'Users', 'Webhooks', 'Workspaces'] = [
   'Apps',
   'Events',
   'Finance',
@@ -42,7 +89,7 @@ export type TagType = typeof TAG_TYPES[number];
  *
  * @see https://amesio.com/business/docs/api
  */
-export const api = createApi({
+export const api: AmesioApi = createApi({
   reducerPath: 'amesioPublicApi',
   baseQuery: createBaseQuery(),
   tagTypes: [...TAG_TYPES],
@@ -72,6 +119,16 @@ export const api = createApi({
 });
 
 /**
- * Pre-configured reducer, reducerPath, and middleware exports from the API slice.
+ * The slice's reducer, to mount at `reducerPath`.
  */
-export const { reducer, reducerPath, middleware } = api;
+export const reducer: AmesioApi['reducer'] = api.reducer;
+
+/**
+ * The slice's key in the store.
+ */
+export const reducerPath: ReducerPath = api.reducerPath;
+
+/**
+ * The slice's middleware, to add to the store's.
+ */
+export const middleware: AmesioApi['middleware'] = api.middleware;
